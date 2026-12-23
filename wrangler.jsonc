@@ -1,0 +1,42 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gatekeep-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-23",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.25,
+      "persist": true
+    }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "gatekeep-db",
+      "database_id": "07caba67-110d-44fc-b724-328dd62c2ce0",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "d5d602cb1ff54c9d854ef3c27cf7c3e3"
+    }
+  ],
+  "vars": {
+    "PUBLIC_BASE_URL": "https://gatekeep-mcp.estimalab.workers.dev",
+    "CONTACT_EMAIL": "veltro.tools@gmail.com",
+    "LEMON_SQUEEZY_INDIE_URL": "",
+    "LEMON_SQUEEZY_TEAM_URL": ""
+  }
+}

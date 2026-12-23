@@ -1,0 +1,14 @@
+{
+  "name": "gatekeep-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Human-in-the-loop approvals, atomic idempotency locks, and budget caps for MCP & AI agents — running at $0 fixed cost on Cloudflare Workers + D1 + KV.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npx wrangler deploy",
+    "db:migrate:local": "npx wrangler d1 migrations apply gatekeep-db --local",
+    "db:migrate:remote": "npx wrangler d1 migrations apply gatekeep-db --remote"
+  }
+}

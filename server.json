@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Arguros/gatekeep-mcp",
+  "title": "GateKeep MCP",
+  "description": "Human-in-the-loop 1-click approvals (Web/Slack/Discord/Telegram), atomic idempotency locks, and daily/monthly budget caps for AI agents.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/Arguros/gatekeep-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://gatekeep-mcp.estimalab.workers.dev",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gatekeep-mcp.estimalab.workers.dev/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Bearer gk_live_... API key (free 100 gates/mo at https://gatekeep-mcp.estimalab.workers.dev/#quickstart)",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
