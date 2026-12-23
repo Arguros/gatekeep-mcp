@@ -173,7 +173,12 @@ export function renderLandingPage({ baseUrl, contactEmail, indieCheckoutUrl, tea
             <button type="button" class="btn btn-sm" id="copy-key-btn">Copy</button>
           </div>
           <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
-            <a id="open-console-link" href="/console" class="btn btn-primary btn-sm">Configure Slack / Discord / Telegram →</a>
+            <button type="button" class="btn btn-primary btn-sm" id="live-demo-btn">⚡ Try Live 1-Click Approval (5s)</button>
+            <a id="open-console-link" href="/console" class="btn btn-sm">Configure Slack / Discord / Telegram →</a>
+          </div>
+          <div id="demo-box" class="hidden" style="margin-top:10px;padding:10px;border-radius:8px;background:#070a0f;border:1px solid var(--border);font-size:12.5px">
+            <div id="demo-status" class="muted">Waiting for human decision...</div>
+            <div style="margin-top:6px"><a id="demo-link" href="#" target="_blank" rel="noopener" style="font-weight:700">Open 1-Click Approval Card ↗</a></div>
           </div>
         </div>
       </div>
@@ -439,6 +444,60 @@ export function renderLandingPage({ baseUrl, contactEmail, indieCheckoutUrl, tea
     const t = e.target;
     t.textContent = "Copied!";
     setTimeout(() => { t.textContent = "Copy"; }, 1400);
+  });
+
+  let demoTimer = null;
+  document.getElementById("live-demo-btn").addEventListener("click", async () => {
+    if (!currentKey.startsWith("gk_live_")) return;
+    const btn = document.getElementById("live-demo-btn");
+    const box = document.getElementById("demo-box");
+    const st = document.getElementById("demo-status");
+    const link = document.getElementById("demo-link");
+    if (demoTimer) { clearInterval(demoTimer); demoTimer = null; }
+    btn.disabled = true;
+    box.classList.remove("hidden");
+    st.textContent = "Creating real D1 approval gate...";
+    try {
+      const res = await fetch("/api/tools/request_approval", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + currentKey },
+        body: JSON.stringify({
+          summary: "Issue $49.00 Stripe refund for order #ORD-4821",
+          action: "stripe.refund",
+          risk_level: "high",
+          amount_usd: 49,
+          ttl_seconds: 600,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || data.error || "Demo request failed");
+      link.href = data.approve_url;
+      st.textContent = "PENDING (" + data.approval_id + ") — click the link below and Approve/Reject to see live polling:";
+      let polls = 0;
+      demoTimer = setInterval(async () => {
+        polls++;
+        if (polls > 40) { clearInterval(demoTimer); demoTimer = null; return; }
+        try {
+          const r = await fetch("/api/tools/check_approval_status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": "Bearer " + currentKey },
+            body: JSON.stringify({ approval_id: data.approval_id }),
+          });
+          const s = await r.json();
+          if (s.status && s.status !== "pending") {
+            clearInterval(demoTimer);
+            demoTimer = null;
+            st.textContent = "DECIDED: " + String(s.status).toUpperCase() + (s.approver ? " by " + s.approver : "") + " · audit " + s.audit_hash;
+            st.style.color = s.status === "approved" ? "#6ee7b7" : "#fda4af";
+          }
+        } catch {}
+      }, 2500);
+    } catch (err) {
+      st.textContent = err.message || "Error running demo.";
+      st.style.color = "#fda4af";
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   document.getElementById("key-form").addEventListener("submit", async (e) => {
