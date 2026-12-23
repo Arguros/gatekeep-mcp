@@ -127,7 +127,7 @@ export default {
             name: "io.github.Arguros/gatekeep-mcp",
             title: "GateKeep MCP",
             description:
-              "Human-in-the-loop 1-click approvals (Web/Slack/Discord/Telegram), atomic idempotency locks, and daily/monthly budget caps for AI agents.",
+              "1-click human approvals (Slack/Discord/Telegram/Web), idempotency locks & budget caps for MCP.",
             version: "1.0.0",
             repository: {
               url: "https://github.com/Arguros/gatekeep-mcp",
